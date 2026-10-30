@@ -152,7 +152,7 @@ if (kgCarbonellaNecessari <= 3) {
         birre = activeMeats.includes("drink_birra") ? (people * 6) : 0; 
         vino = activeMeats.includes("drink_vino") ? Math.ceil(people / 2) : 0; 
         amaro = activeMeats.includes("drink_amaro") ? Math.ceil(people / 4) : 0; 
-        analcolici = activeMeats.includes("drink_amaro") ? (people * 1) : Math.ceil(people * 0.5);
+        analcolici = activeMeats.includes("analcolici") ? (people * 1) : Math.ceil(people * 0.5);
         fraseAlcol = "🚨 PERICOLO: Selezionato livello Alpini! Domani mattina la chat del gruppo sarà piena di rimorsi, mal di testa e messaggi vocali incomprensibili.";
     }
     const acqua = people * 1; 
