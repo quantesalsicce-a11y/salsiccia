@@ -249,4 +249,27 @@ function shareWhatsApp() {
     const url = base + encodeURIComponent(testoWhatsApp); 
     window.open(url, '_blank');
 }
+// === GENERATORE NEVICATA LEGGERA ===
+function startSnowfall() {
+    const container = document.getElementById('snow-container');
+    if (!container) return;
+
+    const flakeCount = 35;
+    for (let i = 0; i < flakeCount; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        
+        const size = Math.random() * 4 + 2;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.opacity = (Math.random() * 0.35 + 0.15).toFixed(2);
+        flake.style.animationDuration = `${Math.random() * 6 + 6}s`;
+        flake.style.animationDelay = `${Math.random() * 6}s`;
+        
+        container.appendChild(flake);
+    }
+}
+startSnowfall();
+
 
