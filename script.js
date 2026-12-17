@@ -56,32 +56,30 @@ function calculateGrill() {
     currentTextForWA = `🔥 *SPESA CALCOLATA SU QUANTESALSICCE.IT* 🔥\n\nPer ${people} grigliatori selvaggi:\n`;
         if (chosenMeats.length > 0) {
         currentTextForWA += `\n🥩 *MACELLERIA:*\n`;
-        chosenMeats.forEach(meat => {
-            let label = ""; let qtyString = "";
-            let kgTaglio = (grammiPerTaglio / 1000).toFixed(1);
+        
+        const formatWeight = (grammi) => {
+            if (grammi < 1000) {
+                return `~${Math.round(grammi / 10) * 10} g`;
+            } else {
+                return `~${(grammi / 1000).toFixed(1)} kg`;
+            }
+        };
 
-            if (meat === "salsiccia") { label = "Salsicce e Salamelle"; qtyString = `${Math.round(grammiPerTaglio / 100)} pezzi (~${kgTaglio} kg)`; } 
-            else if (meat === "costine") { label = "Costine / Puntine (🐖)"; qtyString = `${Math.round(grammiPerTaglio / 140)} pezzi (~${kgTaglio} kg)`; } 
-            else if (meat === "pancetta") { label = "Pancetta a fette spesse (🐖)"; qtyString = `${Math.round(grammiPerTaglio / 70)} fette (~${kgTaglio} kg)`; } 
-            else if (meat === "coppa") { label = "Coppa / Braciole di coppa (🐖)"; qtyString = `${Math.round(grammiPerTaglio / 120)} fette (~${kgTaglio} kg)`; } 
-            
-            // === 🐂 CONTROLLO FIORENTINA FORZATO A MINIMO 0.8 KG ===
+        chosenMeats.forEach(meat => {
+            let label = "";
+            let qtyString = formatWeight(grammiPerTaglio);
+
+            if (meat === "salsiccia") { label = "Salsicce e Salamelle"; } 
+            else if (meat === "costine") { label = "Costine / Puntine (🐖)"; } 
+            else if (meat === "pancetta") { label = "Pancetta a fette spesse (🐖)"; } 
+            else if (meat === "coppa") { label = "Coppa / Braciole di coppa (🐖)"; } 
             else if (meat === "fiorentina") { 
                 label = "Fiorentina (🐂)"; 
-                let kgRealiFiorentina = grammiPerTaglio / 1000;
-                
-                // Se il calcolo matematico scende troppo, la blocchiamo a 0.8 kg
-                if (kgRealiFiorentina < 0.8) {
-                    kgRealiFiorentina = 0.8;
-                }
-                
-                // Calcoliamo i pezzi arrotondando su base 800g a pezzo
-                let pezziFiorentina = Math.max(1, Math.round((kgRealiFiorentina * 1000) / 800));
-                qtyString = `${pezziFiorentina} pz grande (~${kgRealiFiorentina.toFixed(1)} kg)`; 
+                let grammiFiorentina = Math.max(800, grammiPerTaglio);
+                qtyString = formatWeight(grammiFiorentina);
             } 
-            
-            else if (meat === "spiedini") { label = "spiedini (🐂/🐏)"; qtyString = `${Math.round(grammiPerTaglio / 150)} pezzi (~${kgTaglio} kg)`; } 
-            else if (meat === "pollo") { label = "Ali / Cosce di Pollo (🐓)"; qtyString = `${Math.round(grammiPerTaglio / 90)} pezzi (~${kgTaglio} kg)`; }
+            else if (meat === "spiedini") { label = "Spiedini (🐂/🐏)"; } 
+            else if (meat === "pollo") { label = "Ali / Cosce di Pollo (🐓)"; }
 
             htmlMacelleria += createRow(label, qtyString);
             currentTextForWA += `• ${label}: ${qtyString}\n`;
@@ -214,6 +212,8 @@ if (kgCarbonellaNecessari <= 3) {
     document.getElementById('sectionsContainer').innerHTML = htmlMacelleria + htmlVerdure + htmlVeggie + htmlBevande + htmlExtra + htmlVerdetto;
     document.getElementById('resultsCard').style.display = 'block'; 
     document.getElementById('waBtn').style.display = 'block'; 
+    document.getElementById('openPosterBtn').style.display = 'block';
+
     document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -249,27 +249,171 @@ function shareWhatsApp() {
     const url = base + encodeURIComponent(testoWhatsApp); 
     window.open(url, '_blank');
 }
-// === GENERATORE NEVICATA LEGGERA ===
-function startSnowfall() {
-    const container = document.getElementById('snow-container');
-    if (!container) return;
-
-    const flakeCount = 35;
-    for (let i = 0; i < flakeCount; i++) {
-        const flake = document.createElement('div');
-        flake.className = 'snowflake';
-        
-        const size = Math.random() * 4 + 2;
-        flake.style.width = `${size}px`;
-        flake.style.height = `${size}px`;
-        flake.style.left = `${Math.random() * 100}vw`;
-        flake.style.opacity = (Math.random() * 0.35 + 0.15).toFixed(2);
-        flake.style.animationDuration = `${Math.random() * 6 + 6}s`;
-        flake.style.animationDelay = `${Math.random() * 6}s`;
-        
-        container.appendChild(flake);
+// === FUNZIONI GENERATORE LOCANDINA ===
+function togglePosterBox() {
+    const box = document.getElementById('posterBuilder');
+    if (box.style.display === 'block') {
+        box.style.display = 'none';
+    } else {
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth' });
     }
 }
-startSnowfall();
+function generatePoster() {
+    const canvas = document.getElementById('posterCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Forza le dimensioni esatte 1080x1080 così la barra arancione resta in fondo
+    canvas.width = 1080;
+    canvas.height = 1080;
 
 
+    const title = (document.getElementById('evTitle').value || "GRIGLIATA SELVAGGIA").toUpperCase();
+    const date = document.getElementById('evDate').value || "Data da definire sul gruppo";
+    const place = document.getElementById('evPlace').value || "Dove si accende la brace";
+    const rule = document.getElementById('evRule').value || "Chi si tira indietro paga la spesa a tutti!";
+
+    const people = parseInt(document.getElementById('peopleInput').value) || 10;
+    const alcLevel = document.querySelector('#alcGroup .active').getAttribute('data-value');
+
+    // Sfondo e Cornici (1080x1080 - Formato perfetto per immagine gruppo WhatsApp)
+    ctx.fillStyle = "#121214";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#FF5722";
+    ctx.lineWidth = 22;
+    ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+    ctx.strokeStyle = "#FF9800";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(54, 54, canvas.width - 108, canvas.height - 108);
+
+    // Intestazione
+    ctx.fillStyle = "#FF9800";
+    ctx.font = "bold 32px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🔥 INVITO UFFICIALE ALLA BRACE 🔥", canvas.width / 2, 125);
+
+    // Titolo Evento
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "900 70px sans-serif";
+    wrapPosterText(ctx, title, canvas.width / 2, 215, 920, 78);
+
+    // Linea divisoria
+    ctx.fillStyle = "#FF5722";
+    ctx.fillRect(140, 330, canvas.width - 280, 5);
+
+    // Box Info Evento (Solo Quando, Dove e Quanti siamo)
+    ctx.fillStyle = "#1A1A1E";
+    drawRoundRect(ctx, 90, 365, canvas.width - 180, 275, 22);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#FF9800";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText("📅 QUANDO:", 135, 435);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "36px sans-serif";
+    ctx.fillText(date, 345, 435);
+
+    ctx.fillStyle = "#FF9800";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText("📍 DOVE:", 135, 510);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "36px sans-serif";
+    ctx.fillText(place, 305, 510);
+        ctx.fillStyle = "#FF9800";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText("👥 AMICI:", 135, 585);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "36px sans-serif";
+    ctx.fillText(`${people} Amici confermati`, 330, 585);
+
+
+
+    // Badge Livello Alcolico / Ignoranza
+    let badgeColor = "#FF5722";
+    let badgeTitle = "LIVELLO STANDARD 🍻";
+    let badgeSub = "Abbastanza lucidi per non bruciare le costine";
+
+    if (alcLevel === "astemi") {
+        badgeColor = "#CA8A04";
+        badgeTitle = "LIVELLO ASTEMI ⚠️";
+        badgeSub = "Grigliata ad alto rischio di sobrietà";
+    } else if (alcLevel === "alpini") {
+        badgeColor = "#DC2626";
+        badgeTitle = "LIVELLO ALPINI 🌋";
+        badgeSub = "100% APOCALISSE DELLA BRACE";
+    }
+
+    ctx.fillStyle = badgeColor;
+    drawRoundRect(ctx, 90, 670, canvas.width - 180, 145, 22);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "900 48px sans-serif";
+    ctx.fillText(badgeTitle, canvas.width / 2, 738);
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(badgeSub, canvas.width / 2, 785);
+
+    // Regola della serata
+    ctx.fillStyle = "#FF9800";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("🚨 REGOLA DELLA SERATA 🚨", canvas.width / 2, 865);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "italic 30px sans-serif";
+    ctx.fillText(`"${rule}"`, canvas.width / 2, 910);
+
+    // Footer Brand
+    ctx.fillStyle = "#FF5722";
+    ctx.fillRect(0, 945, canvas.width, 135);
+    ctx.fillStyle = "#121214";
+    ctx.font = "900 40px sans-serif";
+    ctx.fillText("Organizzato su QUANTESALSICCE.IT", canvas.width / 2, 1005);
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("Tu metti gli amici, noi contiamo le salsicce.", canvas.width / 2, 1048);
+
+    // Apertura automatica a schermo intero
+    const dataUrl = canvas.toDataURL('image/png');
+    canvas.style.display = "block";
+    document.getElementById('dlPosterBtn').style.display = "block";
+    document.getElementById('posterModalImg').src = dataUrl;
+    document.getElementById('posterModal').style.display = 'flex';
+}
+
+
+
+async function downloadPoster() {
+    const canvas = document.getElementById('posterCanvas');
+    if (navigator.canShare && navigator.share) {
+        canvas.toBlob(async (blob) => {
+            const file = new File([blob], 'locandina-grigliata.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Locandina Grigliata',
+                        text: 'Ecco la locandina ufficiale calcolata su quantesalsicce.it! 🔥'
+                    });
+                    return;
+                } catch (err) {}
+            }
+            triggerClassicDownload(canvas);
+        }, 'image/png');
+    } else {
+        triggerClassicDownload(canvas);
+    }
+}
+
+function triggerClassicDownload(canvas) {
+    const link = document.createElement('a');
+    link.download = 'locandina-quantesalsicce.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+
+function wrapPosterText(context, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (context.measureText(testLine).width > 
