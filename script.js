@@ -416,4 +416,61 @@ function wrapPosterText(context, text, x, y, maxWidth, lineHeight) {
     let line = '';
     for (let n = 0; n < words.length; n++) {
         const testLine = line + words[n] + ' ';
-        if (context.measureText(testLine).width > 
+        if (context.measureText(testLine).width > maxWidth && n > 0) {
+            context.fillText(line, x, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    context.fillText(line, x, y);
+}
+
+function drawRoundRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    ctx.fill();
+}
+// === APERTURA E CHIUSURA POSTER A SCHERMO INTERO ===
+function openPosterModal() {
+    const src = document.getElementById('posterCanvas').toDataURL('image/png');
+    document.getElementById('posterModalImg').src = src;
+    document.getElementById('posterModal').style.display = 'flex';
+}
+
+
+function closePosterModal() {
+    document.getElementById('posterModal').style.display = 'none';
+}
+// === GENERATORE NEVICATA ===
+function startSnowfall() {
+    const container = document.getElementById('snow-container');
+    if (!container) return;
+
+    const flakeCount = 35; // Numero ideale: si intravede bene senza appesantire
+    for (let i = 0; i < flakeCount; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        
+        const size = Math.random() * 4 + 2; // Dimensione tra 2px e 6px
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.opacity = (Math.random() * 0.35 + 0.15).toFixed(2); // Semi-trasparente
+        flake.style.animationDuration = `${Math.random() * 6 + 6}s`; // Caduta lenta
+        flake.style.animationDelay = `${Math.random() * 6}s`;
+        
+        container.appendChild(flake);
+    }
+}
+startSnowfall();
