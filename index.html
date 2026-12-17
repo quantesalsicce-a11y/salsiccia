@@ -5,28 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quante Salsicce? - Il Calcolatore per Grigliate</title>
     <link rel="stylesheet" href="style.css">
-    <script>
-        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script>
-        window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    </script>
-    <script defer src="/_vercel/speed-insights/script.js"></script>
 
 </head>
 <body>
+    <div id="snow-container" aria-hidden="true"></div>
+
     <a href="https://instagram.com/quantesalsicce.it/" target="_blank" class="btn-instagram-top">
     📸 Seguici su Instagram
 </a>
-        <div id="snow-container" aria-hidden="true"></div>
-    
 
 
     <div class="container">
-            <h1><span class="q-hat"><svg class="santa-hat" viewBox="0 0 64 64" xmlns="http://w3.org"><path d="M12 42 C14 18, 38 8, 56 24 C46 26, 40 34, 42 42 Z" fill="#D32F2F"/><circle cx="57" cy="25" r="5.5" fill="#FFFFFF"/><rect x="8" y="39" width="38" height="9" rx="4.5" fill="#FFFFFF"/></svg>Q</span>uante Salsicce?</h1>
-        
-        
+        <h1><span class="q-hat"><svg class="santa-hat" viewBox="0 0 64 64" xmlns="http://w3.org"><path d="M12 42 C14 18, 38 8, 56 24 C46 26, 40 34, 42 42 Z" fill="#D32F2F"/><circle cx="57" cy="25" r="5.5" fill="#FFFFFF"/><rect x="8" y="39" width="38" height="9" rx="4.5" fill="#FFFFFF"/></svg>Q</span>uante Salsicce?</h1>
+
+
+
         <p class="subtitle">Tu metti gli amici, noi contiamo le salsicce.</p>
 
         <div class="card">
@@ -81,7 +75,7 @@
             </div>
 
             <!-- TIPOLOGIA BEVANDE -->
-            <label>🍹 Cosa si beve? (Seleziona i tipi)</label>
+            <label>🍹 Cosa si beve stasera? (Seleziona i tipi)</label>
             <div class="meat-grid">
                 <div class="meat-checkbox" data-type="drink_birra">🍺 Birra</div>
                 <div class="meat-checkbox" data-type="drink_vino">🍷 Vino</div>
@@ -98,20 +92,56 @@
         
 
         <button class="btn-fire" onclick="calculateGrill()">🔥 Calcola la Brace</button>
-
-        <div class="results-card" id="resultsCard">
+                <div class="results-card" id="resultsCard">
             <h2 style="color: white; margin-top:0; margin-bottom: 5px;">🛒 La tua spesa:</h2>
             <p style="color: #A0A0A5; font-size: 0.9rem; margin-top: 0; margin-bottom: 20px; font-style: italic;">
-                ℹ️ Calcolo scientifico basato su una media reale di 450g di carne a persona, bilanciata in base ai tagli scelti per azzerare gli sprechi.
+                ℹ️ Calcolo scientifico basato su una media reale di 450g di carne a persona, divisa in base ai tagli scelti per azzerare gli sprechi.
+                Ovviamente ogni grigliata ha le sue esigenze e preferenze: usala come base e aggiungi liberamente tutto quello che preferisci!
+            </p>
             </p>
             <div id="sectionsContainer"></div>
-            <button class="btn-whatsapp" id="waBtn" onclick="shareWhatsApp()">🟢 Invia sul gruppo WhatsApp</button>
-            <a href="https://instagram.com/quantesalsicce.it/" target="_blank" class="btn-instagram-link" id="igBtn">
-    <button class="btn-instagram" type="button">📸 Seguici su Instagram per altre grigliate</button>
-</a>
+            <p style="color: #E2E2E6; font-size: 0.92rem; background: rgba(255, 152, 0, 0.1); border-left: 3px solid #FF9800; padding: 10px 12px; border-radius: 6px; margin-top: 20px; margin-bottom: 10px; line-height: 1.4;">
+    📲 <b>Organizza il gruppo in 2 tocchi:</b> invia la lista della spesa qui sotto su WhatsApp e crea la <b>Locandina ufficiale</b> da impostare come foto profilo del gruppo della grigliata!
+</p>
 
             
+            <!-- BOTTONE WHATSAPP ESISTENTE -->
+            <button class="btn-whatsapp" id="waBtn" onclick="shareWhatsApp()">🟢 Invia sul gruppo WhatsApp</button>
+            
+            <!-- NUOVO BOTTONE LOCANDINA -->
+            <button class="btn-poster-open" id="openPosterBtn" onclick="togglePosterBox()">🎨 Crea Locandina Festa (Immagine)</button>
+
+            <!-- NUOVO PANNELLO CREAZIONE LOCANDINA -->
+            <div id="posterBuilder" class="poster-builder">
+                <h3 style="margin-top:0; color:#FF9800;">🎉 Personalizza il Cartellone</h3>
+                <p style="font-size: 0.85rem; color: #A0A0A5; margin-top:-5px;">Crea l'immagine ufficiale dell'evento con i dati appena calcolati.</p>
+                
+                <label class="poster-label">Nome dell'Evento</label>
+                <input type="text" id="evTitle" class="poster-input" placeholder="Es. GRIGLIATA DI PASQUETTA" maxlength="32">
+
+                <label class="poster-label">Quando e a che ora?</label>
+                <input type="text" id="evDate" class="poster-input" placeholder="Es. Domenica 4 Aprile • Ore 12:30" maxlength="38">
+
+                <label class="poster-label">Dove si accende la brace?</label>
+                <input type="text" id="evPlace" class="poster-input" placeholder="Es. Giardino di Marco" maxlength="38">
+
+                <label class="poster-label">Regola d'oro della serata</label>
+                <input type="text" id="evRule" class="poster-input" value="Chi si tira indietro paga la spesa a tutti!" maxlength="46">
+
+                <button class="btn-fire" style="margin-top: 15px; margin-bottom: 10px; font-size: 1.1rem;" onclick="generatePoster()">⚡ Genera Immagine Locandina</button>
+                
+                <canvas id="posterCanvas" width="1080" height="1350"></canvas>
+                
+                <button class="btn-whatsapp" id="dlPosterBtn" style="display:none; margin-top:12px;" onclick="downloadPoster()">📥 Scarica / Condividi Locandina</button>
+            </div>
+
+            <!-- BOTTONE INSTAGRAM ESISTENTE -->
+            <a href="https://instagram.com" target="_blank" class="btn-instagram-link" id="igBtn">
+                <button class="btn-instagram" type="button">📸 Seguici su Instagram per altre grigliate</button>
+            </a>
         </div>
+
+
 
         <!-- NUOVA SEZIONE: FAQ GOLIARDICHE -->
         <div class="faq-section">
@@ -135,12 +165,24 @@
         </div>
     </div>
     <div class="footer-copyright">
-    © 2026 quantesalsicce.it. Tutti i diritti riservati. L'originale dal 2026.
+    © 2026 QuanteSalsicce.it. Tutti i diritti riservati. L'originale dal 2026.
 </div>
 
     
 
     <script src="script.js"></script>
+        <!-- MODALE SCHERMO INTERO TIPO POSTER -->
+    <div id="posterModal" class="poster-modal" onclick="closePosterModal()">
+        <span class="poster-modal-close" onclick="closePosterModal()">✕</span>
+        <img id="posterModalImg" class="poster-modal-content" onclick="event.stopPropagation()">
+        <div class="poster-modal-actions" onclick="event.stopPropagation()">
+            <button class="btn-whatsapp" style="display:block; margin:0; padding:12px 24px;" onclick="downloadPoster()">📥 Scarica / Condividi</button>
+        </div>
+    </div>
+
+
 </body>
 
 </html>
+
+                
